@@ -1,0 +1,13 @@
+{
+  "name": "TC - Taleem Challenge",
+  "short_name": "TC",
+  "description": "Daily Taleem ki aadat — game ki tarah!",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0F0F1A",
+  "theme_color": "#6C63FF",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "tc-logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

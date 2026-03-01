@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0F0F1A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="tc-logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<title>TC · Taleem Challenge</title>
+<style>
+:root {
+  --bg:       #0F0F1A;
+  --surface:  #1C1C2E;
+  --card:     #242438;
+  --border:   rgba(255,255,255,0.07);
+  --fg:       #F0F0FF;
+  --muted:    #6B6B8A;
+  --faint:    rgba(255,255,255,0.04);
+
+  /* User accent colors */
+  --c0: #6C63FF; /* Rifat - violet */
+  --c1: #FF6B6B; /* Laiba - coral */
+  --c2: #26D0A0; /* Abdullah - teal */
+  --c3: #FFB347; /* Asadullah - amber */
+
+  --radius:   18px;
+  --radius-sm:12px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Nunito', system-ui, sans-serif;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── APP SHELL ─── */
+#app {
+  max-width: 430px;
+  margin: 0 auto;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ─── TOP BAR ─── */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px 12px;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  position: relative;
+  z-index: 10;
+}
+.topbar-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo-img {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  animation: breathe 4s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%,100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+.logo-title {
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  background: linear-gradient(135deg, #6C63FF, #FF6584);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.logo-sub {
+  font-size: 10px;
+  color: var(--muted);
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-top: -2px;
+}
+.topbar-date {
+  text-align: right;
+}
+.date-day {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+.date-num {
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--fg);
+}
+
+/* ─── SCROLLABLE CONTENT ─── */
+.screen {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  display: none;
+}
+.screen::-webkit-scrollbar { display: none; }
+.screen.active { display: block; }
+.screen-inner { padding: 16px 16px 20px; }
+
+/* ─── BOTTOM NAV ─── */
+.nav {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+  flex-shrink: 0;
+  padding-bottom: var(--safe-bottom);
+}
+.nav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 4px 8px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  gap: 4px;
+  transition: all 0.2s;
+  position: relative;
+}
+.nav-icon { font-size: 20px; line-height: 1; transition: transform 0.25s cubic-bezier(.34,1.56,.64,1); }
+.nav-label { font-size: 9px; font-weight: 700; color: var(--muted); letter-spacing: 0.3px; transition: color 0.2s; white-space: nowrap; font-family: 'Nunito', sans-serif; }
+.nav-btn.on .nav-icon { transform: scale(1.15) translateY(-1px); }
+.nav-btn.on .nav-label { color: var(--fg); }
+.nav-dot {
+  width: 4px; height: 4px; border-radius: 50%;
+  position: absolute; bottom: 5px;
+  opacity: 0; transition: opacity 0.2s;
+}
+.nav-btn.on .nav-dot { opacity: 1; }
+
+/* ─── SECTION HEADER ─── */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  margin-top: 4px;
+}
+.section-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+
+/* ─── USER HERO CARD ─── */
+.hero-card {
+  border-radius: 24px;
+  padding: 20px;
+  margin-bottom: 14px;
+  position: relative;
+  overflow: hidden;
+}
+.hero-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, currentColor 0%, transparent 100%);
+  opacity: 0.12;
+}
+.hero-card::after {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 160px; height: 160px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.06;
+}
+.hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  position: relative;
+  z-index: 1;
+}
+.hero-name {
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  line-height: 1.1;
+  margin-bottom: 5px;
+}
+.hero-rank {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: 30px;
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(10px);
+  letter-spacing: 0.3px;
+}
+.hero-ring {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  flex-shrink: 0;
+}
+.hero-ring svg { transform: rotate(-90deg); }
+.ring-bg { fill: none; stroke: rgba(255,255,255,0.1); stroke-width: 7; }
+.ring-fill {
+  fill: none;
+  stroke: white;
+  stroke-width: 7;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.8s cubic-bezier(.4,0,.2,1);
+  filter: drop-shadow(0 0 4px rgba(255,255,255,0.5));
+}
+.ring-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.ring-val { font-size: 20px; font-weight: 900; line-height: 1; }
+.ring-lbl { font-size: 8px; font-weight: 700; opacity: 0.7; letter-spacing: 0.5px; text-transform: uppercase; }
+
+/* ─── STATS ROW ─── */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+  position: relative;
+  z-index: 1;
+}
+.stat-pill {
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(10px);
+  border-radius: 14px;
+  padding: 10px 8px;
+  text-align: center;
+}
+.stat-pill-val { font-size: 18px; font-weight: 900; line-height: 1; margin-bottom: 2px; }
+.stat-pill-lbl { font-size: 9px; font-weight: 700; opacity: 0.7; letter-spacing: 0.5px; text-transform: uppercase; }
+
+/* ─── CHECK BUTTON ─── */
+.check-wrap { position: relative; z-index: 1; }
+.check-btn {
+  width: 100%;
+  padding: 16px;
+  border-radius: 16px;
+  border: none;
+  font-family: 'Nunito', sans-serif;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: all 0.2s cubic-bezier(.4,0,.2,1);
+  position: relative;
+  overflow: hidden;
+}
+.check-btn.ready {
+  background: rgba(255,255,255,0.95);
+  color: #0F0F1A;
+  box-shadow: 0 4px 24px rgba(255,255,255,0.2);
+}
+.check-btn.ready:active { transform: scale(0.97); }
+.check-btn.done {
+  background: rgba(255,255,255,0.12);
+  color: rgba(255,255,255,0.5);
+  cursor: default;
+}
+.check-icon { font-size: 20px; }
+
+/* ─── INFO CARDS ─── */
+.info-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+  border: 1px solid var(--border);
+}
+.info-card-title {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ─── CHEST / TIJORI ─── */
+.chest-card {
+  background: linear-gradient(135deg, #2D2020, #1E1A0A);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-bottom: 12px;
+  border: 1px solid rgba(255,183,71,0.2);
+  position: relative;
+  overflow: hidden;
+}
+.chest-card::before {
+  content: '';
+  position: absolute;
+  top: -30px; left: 50%;
+  transform: translateX(-50%);
+  width: 120px; height: 120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,183,71,0.12) 0%, transparent 70%);
+}
+.chest-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.chest-emoji {
+  font-size: 42px;
+  line-height: 1;
+  animation: chestBob 2.5s ease-in-out infinite;
+  filter: drop-shadow(0 4px 8px rgba(255,183,71,0.3));
+}
+@keyframes chestBob {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+.chest-info { flex: 1; }
+.chest-label { font-size: 10px; font-weight: 800; color: #FFB347; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 3px; }
+.chest-amount { font-size: 36px; font-weight: 900; color: #FFB347; line-height: 1; letter-spacing: -1px; }
+.chest-sub { font-size: 11px; color: rgba(255,183,71,0.5); font-weight: 600; margin-top: 1px; }
+
+/* Progress bar */
+.prog-track {
+  height: 8px;
+  background: rgba(255,183,71,0.1);
+  border-radius: 4px;
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+.prog-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #FFB347, #FF8C00);
+  border-radius: 4px;
+  transition: width 0.8s cubic-bezier(.4,0,.2,1);
+  box-shadow: 0 0 8px rgba(255,183,71,0.4);
+  position: relative;
+}
+.prog-fill::after {
+  content: '';
+  position: absolute;
+  right: 0; top: 0; bottom: 0;
+  width: 20px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3));
+  border-radius: 0 4px 4px 0;
+}
+
+/* PKR float */
+.pkr-float {
+  position: absolute;
+  font-size: 18px;
+  font-weight: 900;
+  color: #FFB347;
+  pointer-events: none;
+  animation: pkrRise 1.2s ease-out forwards;
+  z-index: 100;
+}
+@keyframes pkrRise {
+  0%   { opacity: 1; transform: translateY(0) scale(0.8); }
+  60%  { opacity: 1; transform: translateY(-40px) scale(1.1); }
+  100% { opacity: 0; transform: translateY(-70px) scale(0.9); }
+}
+
+.claim-btn {
+  width: 100%;
+  padding: 14px;
+  border-radius: 14px;
+  border: none;
+  font-family: 'Nunito', sans-serif;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.3px;
+}
+.claim-btn.ready-claim {
+  background: linear-gradient(135deg, #FFB347, #FF8C00);
+  color: #1A0800;
+  box-shadow: 0 4px 20px rgba(255,183,71,0.3);
+}
+.claim-btn.ready-claim:active { transform: scale(0.98); }
+.claim-btn:disabled {
+  background: rgba(255,183,71,0.08);
+  color: rgba(255,183,71,0.3);
+  cursor: default;
+}
+
+/* ─── HABIT GRID (calendar dots) ─── */
+.habit-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+}
+.h-dot {
+  aspect-ratio: 1;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 700;
+  background: var(--faint);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  transition: all 0.2s;
+}
+.h-dot.done   { color: white; border-color: transparent; }
+.h-dot.freeze { background: rgba(99,179,237,0.15); border-color: rgba(99,179,237,0.3); color: #63B3ED; }
+.h-dot.miss   { background: rgba(252,129,74,0.08); border-color: rgba(252,129,74,0.2); color: rgba(252,129,74,0.4); }
+.h-dot.today  { border-width: 1.5px; box-shadow: 0 0 0 2px rgba(255,255,255,0.08); }
+.h-dot.pop    { animation: dotPop 0.4s cubic-bezier(.34,1.56,.64,1); }
+@keyframes dotPop { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+
+/* ─── HISTORY LIST ─── */
+.hist-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.hist-item:last-child { border-bottom: none; }
+.hist-badge {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+  background: rgba(255,183,71,0.1);
+}
+.hist-info { flex: 1; }
+.hist-rank { font-size: 13px; font-weight: 800; }
+.hist-date { font-size: 11px; color: var(--muted); font-weight: 600; }
+.hist-amt { font-size: 15px; font-weight: 900; color: #FFB347; }
+
+/* ─── WARN BAR ─── */
+.warn-bar {
+  background: rgba(251,146,60,0.1);
+  border: 1px solid rgba(251,146,60,0.25);
+  border-radius: var(--radius-sm);
+  padding: 10px 13px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #FB923C;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ─── LEADERBOARD ─── */
+.lb-head {
+  text-align: center;
+  padding: 16px 0 8px;
+}
+.lb-title { font-size: 26px; font-weight: 900; letter-spacing: -0.5px; }
+.lb-sub { font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+
+.lb-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid var(--border);
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.lb-card.pos-1 { border-color: rgba(255,215,0,0.3); background: linear-gradient(135deg, rgba(255,215,0,0.05), var(--card)); }
+.lb-card.pos-2 { border-color: rgba(192,192,192,0.25); }
+.lb-card.pos-3 { border-color: rgba(205,127,50,0.25); }
+.lb-pos-num { font-size: 24px; font-weight: 900; min-width: 36px; text-align: center; line-height: 1; }
+.lb-sym { font-size: 32px; }
+.lb-info { flex: 1; }
+.lb-name { font-size: 15px; font-weight: 800; letter-spacing: -0.2px; }
+.lb-stats { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+.lb-pkr-wrap { text-align: right; }
+.lb-pkr-val { font-size: 16px; font-weight: 900; }
+.lb-pkr-lbl { font-size: 9px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+
+/* ─── READERS ─── */
+.rd-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 13px 15px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  border: 1px solid var(--border);
+}
+.rd-sym { font-size: 28px; }
+.rd-info { flex: 1; }
+.rd-name { font-size: 14px; font-weight: 800; margin-bottom: 2px; }
+.rd-streak { font-size: 11px; color: var(--muted); font-weight: 600; }
+.rd-rank-badge { font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 20px; background: var(--surface); color: var(--muted); white-space: nowrap; }
+.no-pkr-tag { font-size: 9px; padding: 3px 7px; border-radius: 6px; background: rgba(252,129,74,0.1); color: #FC814A; font-weight: 700; margin-top: 3px; display: inline-block; }
+
+/* ─── MODALS ─── */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(16px);
+  z-index: 1000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.overlay.show { display: flex; }
+.modal-box {
+  background: var(--card);
+  border-radius: 28px;
+  padding: 28px 24px;
+  max-width: 340px;
+  width: 100%;
+  text-align: center;
+  border: 1px solid var(--border);
+  animation: modalIn 0.35s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes modalIn { from { transform: scale(0.7) translateY(20px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
+.modal-icon { font-size: 64px; margin-bottom: 14px; display: block; animation: chestBob 2s ease-in-out infinite; }
+.modal-title { font-size: 22px; font-weight: 900; letter-spacing: -0.5px; margin-bottom: 4px; }
+.modal-sub { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 20px; line-height: 1.5; }
+.modal-amount { font-size: 52px; font-weight: 900; color: #FFB347; line-height: 1; letter-spacing: -2px; margin-bottom: 4px; }
+.modal-pkr { font-size: 13px; color: rgba(255,183,71,0.6); font-weight: 700; margin-bottom: 22px; }
+.modal-btn {
+  width: 100%;
+  padding: 14px;
+  border-radius: 16px;
+  border: none;
+  font-family: 'Nunito', sans-serif;
+  font-size: 15px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.modal-btn:active { transform: scale(0.98); }
+.modal-btn.gold { background: linear-gradient(135deg, #FFB347, #FF8C00); color: #1A0800; }
+.modal-btn.red { background: linear-gradient(135deg, #FF6B6B, #CC3333); color: white; }
+
+/* ─── SUCCESS TOAST ─── */
+#toast {
+  position: fixed;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-20px) scale(0.9);
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  transition: all 0.35s cubic-bezier(.34,1.56,.64,1);
+  white-space: nowrap;
+}
+#toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+.toast-inner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--fg);
+  color: var(--bg);
+  padding: 12px 20px;
+  border-radius: 30px;
+  font-size: 14px;
+  font-weight: 800;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+.toast-pkr { font-size: 15px; font-weight: 900; }
+
+/* ─── FIRE PARTICLES ─── */
+#particles {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+  display: none;
+  overflow: hidden;
+}
+.particle { position: absolute; animation: particleFly 1.2s ease-out forwards; }
+@keyframes particleFly {
+  0%   { transform: translateY(0) scale(0.5) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(-300px) scale(1.5) rotate(45deg); opacity: 0; }
+}
+
+/* ─── EMPTY STATE ─── */
+.empty-state {
+  text-align: center;
+  padding: 30px 20px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.empty-state .empty-icon { font-size: 40px; margin-bottom: 10px; opacity: 0.5; }
+
+/* ─── ANIMATIONS ─── */
+@keyframes countUp {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+.count-pop { animation: countUp 0.4s cubic-bezier(.34,1.56,.64,1); }
+
+/* ─── RIPPLE ─── */
+.ripple-effect {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.15);
+  width: 10px; height: 10px;
+  animation: rippleOut 0.5s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes rippleOut { to { transform: scale(30); opacity: 0; } }
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-logo">
+      <img class="logo-img" src="tc-logo.svg" alt="TC" onerror="this.style.display='none'">
+      <div>
+        <div class="logo-title">TC</div>
+        <div class="logo-sub">Taleem Challenge</div>
+      </div>
+    </div>
+    <div class="topbar-date">
+      <div class="date-day" id="dateDayStr"></div>
+      <div class="date-num" id="dateDayNum"></div>
+    </div>
+  </div>
+
+  <!-- SCREENS -->
+  <div class="screen active" id="screen-0"><div class="screen-inner" id="si-0"></div></div>
+  <div class="screen" id="screen-1"><div class="screen-inner" id="si-1"></div></div>
+  <div class="screen" id="screen-2"><div class="screen-inner" id="si-2"></div></div>
+  <div class="screen" id="screen-3"><div class="screen-inner" id="si-3"></div></div>
+  <div class="screen" id="screen-4"><div class="screen-inner" id="si-4"></div></div>
+  <div class="screen" id="screen-5"><div class="screen-inner" id="si-5"></div></div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="nav" id="nav">
+    <button class="nav-btn on" onclick="go(0)">
+      <span class="nav-icon">💎</span>
+      <span class="nav-label">Rifat</span>
+      <span class="nav-dot" style="background:var(--c0)"></span>
+    </button>
+    <button class="nav-btn" onclick="go(1)">
+      <span class="nav-icon">⭐</span>
+      <span class="nav-label">Laiba</span>
+      <span class="nav-dot" style="background:var(--c1)"></span>
+    </button>
+    <button class="nav-btn" onclick="go(2)">
+      <span class="nav-icon">🛡️</span>
+      <span class="nav-label">Abdullah</span>
+      <span class="nav-dot" style="background:var(--c2)"></span>
+    </button>
+    <button class="nav-btn" onclick="go(3)">
+      <span class="nav-icon">📖</span>
+      <span class="nav-label">Asadullah</span>
+      <span class="nav-dot" style="background:var(--c3)"></span>
+    </button>
+    <button class="nav-btn" onclick="go(4)">
+      <span class="nav-icon">📚</span>
+      <span class="nav-label">Readers</span>
+      <span class="nav-dot" style="background:var(--muted)"></span>
+    </button>
+    <button class="nav-btn" onclick="go(5)">
+      <span class="nav-icon">🏆</span>
+      <span class="nav-label">Leaderboard</span>
+      <span class="nav-dot" style="background:#FFB347"></span>
+    </button>
+  </nav>
+
+</div>
+
+<!-- PARTICLES -->
+<div id="particles"></div>
+
+<!-- TOAST -->
+<div id="toast">
+  <div class="toast-inner">
+    <span>🔥</span>
+    <span id="toast-text">Streak +1</span>
+    <span class="toast-pkr" id="toast-pkr">+50 PKR</span>
+  </div>
+</div>
+
+<!-- CLAIM MODAL -->
+<div class="overlay" id="claimModal">
+  <div class="modal-box">
+    <span class="modal-icon">🎁</span>
+    <div class="modal-title">Mubarak Ho! 🎉</div>
+    <div class="modal-sub">Aap ne rank mukammal kar liya!<br>Aapki PKR tijori mein save ho gayi.</div>
+    <div class="modal-amount" id="claimAmt">500</div>
+    <div class="modal-pkr">PKR Earned</div>
+    <button class="modal-btn gold" onclick="doClaim()">Claim Karo ✓</button>
+  </div>
+</div>
+
+<!-- PENALTY MODAL -->
+<div class="overlay" id="penModal">
+  <div class="modal-box">
+    <span class="modal-icon">💔</span>
+    <div class="modal-title" style="color:#FF6B6B">Streak Toot Gayi!</div>
+    <div class="modal-sub">Maheene mein doosri chutti par streak reset hoti hai.<br><br>Himmat raho — wapas shuru karo! 💪</div>
+    <button class="modal-btn red" onclick="closePen()">Theek Hai, Phir Shuru!</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════
+//  CONFIG
+// ══════════════════════════════════
+const USERS = [
+  { id:0, name:'Rifat Saeed',     sym:'💎', color:'#6C63FF', cssVar:'--c0' },
+  { id:1, name:'Laiba Shafiq',    sym:'⭐', color:'#FF6B6B', cssVar:'--c1' },
+  { id:2, name:'Abdullah Shafiq', sym:'🛡️', color:'#26D0A0', cssVar:'--c2' },
+  { id:3, name:'Asadullah Shafiq',sym:'📖', color:'#FFB347', cssVar:'--c3' },
+];
+const RANK_CFG = [
+  {daily:50,total:500},{daily:70,total:700},{daily:90,total:900},
+  {daily:110,total:1100},{daily:130,total:1300},{daily:150,total:1500}
+];
+const DPR = 10;
+const RANK_NAMES = ['Rank I','Rank II','Rank III','Rank IV','Rank V','Rank VI+'];
+const DAYS_OF_WEEK = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+// ══════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════
+const $ = id => document.getElementById(id);
+const today = () => new Date().toISOString().split('T')[0];
+const rc  = i => RANK_CFG[Math.min(i, RANK_CFG.length-1)];
+const rn  = i => RANK_NAMES[Math.min(i, RANK_NAMES.length-1)];
+
+// ══════════════════════════════════
+//  STATE
+// ══════════════════════════════════
+function defUser(id) {
+  return { id, streak:0, ri:0, rd:0, chest:0, fu:0, lt:null, hist:[], days:{} };
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem('tc_v5');
+    if (raw) {
+      const s = JSON.parse(raw);
+      USERS.forEach(u => { if (!s.u[u.id]) s.u[u.id] = defUser(u.id); });
+      return s;
+    }
+  } catch(e) {}
+  const s = { u:{} };
+  USERS.forEach(u => s.u[u.id] = defUser(u.id));
+  return s;
+}
+
+let S = loadState();
+let AT = 0;
+let claimUid = null;
+const save = () => localStorage.setItem('tc_v5', JSON.stringify(S));
+const us = id => S.u[id];
+
+// ══════════════════════════════════
+//  DATE DISPLAY
+// ══════════════════════════════════
+function updateDateDisplay() {
+  const now = new Date();
+  $('dateDayStr').textContent = DAYS_OF_WEEK[now.getDay()] + ', ' + MONTHS[now.getMonth()];
+  $('dateDayNum').textContent = now.getDate();
+}
+updateDateDisplay();
+
+// ══════════════════════════════════
+//  TAB NAVIGATION
+// ══════════════════════════════════
+function go(i) {
+  AT = i;
+  document.querySelectorAll('.screen').forEach((s,j) => s.classList.toggle('active', i===j));
+  document.querySelectorAll('.nav-btn').forEach((b,j) => b.classList.toggle('on', i===j));
+  if (i < 4) renderUser(i);
+  else if (i === 4) renderReaders();
+  else renderLB();
+}
+
+// ══════════════════════════════════
+//  RING SVG HELPER
+// ══════════════════════════════════
+function buildRing(pct, label, val, color) {
+  const r = 34, cx = 40, cy = 40;
+  const circ = 2 * Math.PI * r;
+  const offset = circ * (1 - Math.min(pct, 1));
+  return `
+  <div class="hero-ring">
+    <svg viewBox="0 0 80 80" width="80" height="80">
+      <circle class="ring-bg" cx="${cx}" cy="${cy}" r="${r}"/>
+      <circle class="ring-fill" cx="${cx}" cy="${cy}" r="${r}"
+        stroke="${color}"
+        stroke-dasharray="${circ}"
+        stroke-dashoffset="${offset}"
+        id="ring-fill-live"/>
+    </svg>
+    <div class="ring-center" style="color:white">
+      <div class="ring-val" id="ring-val-live">${val}</div>
+      <div class="ring-lbl">${label}</div>
+    </div>
+  </div>`;
+}
+
+// ══════════════════════════════════
+//  RENDER USER PANEL
+// ══════════════════════════════════
+function renderUser(uid) {
+  const u = USERS[uid], s = us(uid);
+  const td = today(), ticked = s.lt === td;
+  const cfg = rc(s.ri);
+  const pct = Math.min(s.rd / DPR, 1);
+  const done = s.rd >= DPR;
+  const r = 34, circ = 2 * Math.PI * r;
+
+  $('si-'+uid).innerHTML = `
+
+  <!-- HERO CARD -->
+  <div class="hero-card" style="background:linear-gradient(135deg,${u.color}22,${u.color}08);border:1px solid ${u.color}30;color:${u.color}">
+    <div class="hero-top">
+      <div>
+        <div class="hero-name" style="color:var(--fg)">${u.name}</div>
+        <div class="hero-rank" style="background:${u.color}22;color:${u.color}">
+          ${u.sym} ${rn(s.ri)}
+        </div>
+        ${s.fu > 0 ? `<div style="margin-top:8px;font-size:11px;color:#63B3ED;font-weight:700">❄️ Freeze Used: ${s.fu}/1</div>` : ''}
+      </div>
+      <div class="hero-ring">
+        <svg viewBox="0 0 80 80" width="80" height="80">
+          <circle class="ring-bg" cx="40" cy="40" r="${r}" style="stroke:${u.color}22"/>
+          <circle class="ring-fill" cx="40" cy="40" r="${r}"
+            stroke="${u.color}"
+            stroke-dasharray="${circ}"
+            stroke-dashoffset="${circ * (1 - pct)}"
+            id="ring-${uid}"/>
+        </svg>
+        <div class="ring-center" style="color:${u.color}">
+          <div class="ring-val" id="rval-${uid}">${s.rd}</div>
+          <div class="ring-lbl">/ ${DPR} days</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATS PILLS -->
+    <div class="stats-row">
+      <div class="stat-pill" style="background:${u.color}18">
+        <div class="stat-pill-val" id="sv-streak-${uid}">🔥 ${s.streak}</div>
+        <div class="stat-pill-lbl">Streak</div>
+      </div>
+      <div class="stat-pill" style="background:${u.color}18">
+        <div class="stat-pill-val">+${cfg.daily}</div>
+        <div class="stat-pill-lbl">Daily PKR</div>
+      </div>
+      <div class="stat-pill" style="background:${u.color}18">
+        <div class="stat-pill-val" id="sv-total-${uid}">${s.chest + s.hist.reduce((a,h)=>a+h.amt,0)}</div>
+        <div class="stat-pill-lbl">Total PKR</div>
+      </div>
+    </div>
+
+    <!-- CHECK BUTTON -->
+    <div class="check-wrap">
+      <button class="check-btn ${ticked?'done':'ready'}" id="cbtn-${uid}"
+        style="${ticked?'':`--btn-color:${u.color}`}"
+        onclick="${ticked ? '' : `doTick(${uid}, event)`}">
+        <span class="check-icon">${ticked ? '✓' : '📖'}</span>
+        <span>${ticked ? 'Aaj Mukammal Ho Gaya!' : 'Aaj Parhna Complete Karo'}</span>
+      </button>
+    </div>
+  </div>
+
+  ${s.fu >= 1 ? `<div class="warn-bar">⚠️ Maheene ki freeze khatam ho gayi! Agri chutti par streak reset hogi.</div>` : ''}
+
+  <!-- CHEST / TIJORI -->
+  <div class="chest-card" id="chest-${uid}">
+    <div class="chest-top">
+      <span class="chest-emoji">🎁</span>
+      <div class="chest-info">
+        <div class="chest-label">Aapki Tijori</div>
+        <div class="chest-amount" id="chest-amt-${uid}">${s.chest}</div>
+        <div class="chest-sub">of ${cfg.total} PKR this rank</div>
+      </div>
+    </div>
+    <div class="prog-track">
+      <div class="prog-fill" id="prog-${uid}" style="width:${pct*100}%"></div>
+    </div>
+    <button class="claim-btn ${done ? 'ready-claim' : ''}" id="claimbtn-${uid}"
+      ${done ? `onclick="openClaim(${uid})"` : 'disabled'}>
+      ${done ? '🎉 Claim Karo — Rank Complete!' : `${s.rd} / ${DPR} din baad claim hoga`}
+    </button>
+  </div>
+
+  <!-- HABIT GRID -->
+  <div class="info-card">
+    <div class="info-card-title"><span>${u.sym}</span> Pichle 30 Din</div>
+    <div class="habit-grid" id="grid-${uid}">${buildGrid(s, u.color)}</div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="info-card">
+    <div class="info-card-title">📜 PKR History</div>
+    ${s.hist.length === 0
+      ? `<div class="empty-state"><div class="empty-icon">🎯</div>Koi rank complete nahi abhi tak</div>`
+      : s.hist.slice().reverse().map(h => `
+        <div class="hist-item">
+          <div class="hist-badge">🏅</div>
+          <div class="hist-info">
+            <div class="hist-rank">${h.rn}</div>
+            <div class="hist-date">${h.date}</div>
+          </div>
+          <div class="hist-amt">+${h.amt}</div>
+        </div>`).join('')}
+  </div>`;
+}
+
+function buildGrid(s, color) {
+  const td = today(), now = new Date();
+  let html = '';
+  for (let i = 29; i >= 0; i--) {
+    const d = new Date(now);
+    d.setDate(now.getDate() - i);
+    const ds = d.toISOString().split('T')[0];
+    const st = s.days[ds];
+    const isToday = ds === td;
+    let cls = 'h-dot';
+    let icon = d.getDate();
+    let bg = '';
+    if (st === 'ok')     { cls += ' done'; icon = '✓'; bg = `background:${color};color:white`; }
+    else if (st === 'fr'){ cls += ' freeze'; icon = '❄'; }
+    else if (st === 'ms'){ cls += ' miss'; icon = '·'; }
+    if (isToday) cls += ' today';
+    html += `<div class="${cls}" style="${bg}">${icon}</div>`;
+  }
+  return html;
+}
+
+// ══════════════════════════════════
+//  TICK LOGIC
+// ══════════════════════════════════
+function doTick(uid, evt) {
+  const s = us(uid), td = today();
+  if (s.lt === td) return;
+
+  // Check gap
+  if (s.lt) {
+    const last = new Date(s.lt), now = new Date(td);
+    const gap = Math.floor((now - last) / 86400000);
+    if (gap > 1) {
+      if (s.fu < 1) {
+        const y = new Date(last); y.setDate(last.getDate() + 1);
+        s.days[y.toISOString().split('T')[0]] = 'fr';
+        s.fu++;
+        if (gap > 2) { penaltyReset(s); save(); $('penModal').classList.add('show'); return; }
+      } else {
+        penaltyReset(s); save(); $('penModal').classList.add('show'); return;
+      }
+    }
+  }
+
+  // Ripple
+  doRipple($('cbtn-'+uid), evt);
+
+  s.days[td] = 'ok';
+  s.lt = td;
+  s.streak++;
+  const cfg = rc(s.ri);
+  const prev = s.chest;
+  s.chest += cfg.daily;
+  s.rd++;
+  save();
+
+  // ── LIVE UPDATES ──
+  // Streak
+  animateStat('sv-streak-'+uid, '🔥 ' + s.streak);
+  // Ring
+  updateRing(uid, s.rd, s.ri, USERS[uid].color);
+  // Chest count-up
+  countUp('chest-amt-'+uid, prev, s.chest);
+  floatPKR(uid, cfg.daily);
+  // Progress bar
+  setTimeout(() => {
+    const p = $('prog-'+uid);
+    if (p) p.style.width = Math.min((s.rd / DPR) * 100, 100) + '%';
+  }, 100);
+  // Claim button
+  const cb = $('claimbtn-'+uid);
+  if (cb) {
+    if (s.rd >= DPR) {
+      cb.disabled = false;
+      cb.className = 'claim-btn ready-claim';
+      cb.textContent = '🎉 Claim Karo — Rank Complete!';
+      cb.onclick = () => openClaim(uid);
+    } else {
+      cb.textContent = s.rd + ' / ' + DPR + ' din baad claim hoga';
+    }
+  }
+  // Check button → done
+  const btn = $('cbtn-'+uid);
+  if (btn) {
+    btn.className = 'check-btn done';
+    btn.innerHTML = '<span class="check-icon">✓</span><span>Aaj Mukammal Ho Gaya!</span>';
+    btn.onclick = null;
+  }
+  // Grid: mark today cell
+  const grid = $('grid-'+uid);
+  if (grid) {
+    const cells = grid.querySelectorAll('.h-dot');
+    if (cells.length) {
+      const last = cells[cells.length - 1];
+      last.className = 'h-dot done today pop';
+      last.style.background = USERS[uid].color;
+      last.style.color = 'white';
+      last.textContent = '✓';
+    }
+  }
+
+  showCelebration(cfg.daily, USERS[uid].color);
+  setTimeout(() => { if (s.rd >= DPR) openClaim(uid); }, 2000);
+}
+
+function penaltyReset(s) {
+  s.streak = 0; s.ri = 0; s.rd = 0; s.chest = 0; s.fu = 0;
+}
+
+// ── UPDATE RING LIVE ──
+function updateRing(uid, newRd, ri, color) {
+  const ringEl = $('ring-'+uid);
+  const valEl  = $('rval-'+uid);
+  if (!ringEl || !valEl) return;
+  const r = 34, circ = 2 * Math.PI * r;
+  const pct = Math.min(newRd / DPR, 1);
+  ringEl.style.strokeDashoffset = circ * (1 - pct);
+  valEl.textContent = newRd;
+  // Pop
+  valEl.classList.remove('count-pop');
+  void valEl.offsetWidth;
+  valEl.classList.add('count-pop');
+}
+
+// ── ANIMATE STAT ──
+function animateStat(id, val) {
+  const el = $(id); if (!el) return;
+  el.textContent = val;
+  el.classList.remove('count-pop');
+  void el.offsetWidth;
+  el.classList.add('count-pop');
+}
+
+// ── COUNT UP ──
+function countUp(id, from, to) {
+  const el = $(id); if (!el) return;
+  const dur = 700, start = performance.now();
+  function step(ts) {
+    const p = Math.min((ts - start) / dur, 1);
+    const e = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(from + e * (to - from));
+    if (p < 1) requestAnimationFrame(step);
+    else el.textContent = to;
+  }
+  requestAnimationFrame(step);
+}
+
+// ── FLOAT PKR ──
+function floatPKR(uid, amt) {
+  const chest = $('chest-'+uid); if (!chest) return;
+  const f = document.createElement('div');
+  f.className = 'pkr-float';
+  f.textContent = '+' + amt + ' PKR';
+  f.style.cssText = 'left:50%;top:50%;transform:translateX(-50%)';
+  chest.style.position = 'relative';
+  chest.appendChild(f);
+  setTimeout(() => f.remove(), 1300);
+}
+
+// ── RIPPLE ──
+function doRipple(btn, evt) {
+  if (!btn || !evt) return;
+  const r = document.createElement('div');
+  r.className = 'ripple-effect';
+  const rect = btn.getBoundingClientRect();
+  r.style.cssText = `left:${evt.clientX - rect.left - 5}px;top:${evt.clientY - rect.top - 5}px`;
+  btn.appendChild(r);
+  setTimeout(() => r.remove(), 600);
+}
+
+// ── CELEBRATION ──
+function showCelebration(pkr, color) {
+  // Toast
+  $('toast-text').textContent = 'Streak barhi! 🔥';
+  $('toast-pkr').textContent = '+' + pkr + ' PKR';
+  const toast = $('toast');
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2200);
+
+  // Particles
+  const pw = $('particles');
+  pw.style.display = 'block';
+  pw.innerHTML = '';
+  const emojis = ['🔥','⭐','✨','💫','🌟','🎉','🔥'];
+  for (let i = 0; i < 16; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    p.style.cssText = `
+      left: ${10 + Math.random() * 80}%;
+      bottom: ${60 + Math.random() * 20}%;
+      font-size: ${18 + Math.random() * 18}px;
+      animation-delay: ${Math.random() * 0.4}s;
+      animation-duration: ${1 + Math.random() * 0.5}s;
+    `;
+    pw.appendChild(p);
+  }
+  // Sound
+  playChime(color);
+  setTimeout(() => { pw.style.display = 'none'; pw.innerHTML = ''; }, 2000);
+}
+
+function playChime(color) {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [[523,0],[659,.1],[784,.22],[1047,.34]].forEach(([f,t]) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.frequency.value = f; o.type = 'sine';
+      const at = ctx.currentTime + t;
+      g.gain.setValueAtTime(0.25, at);
+      g.gain.exponentialRampToValueAtTime(0.001, at + 0.28);
+      o.start(at); o.stop(at + 0.3);
+    });
+  } catch(e) {}
+}
+
+// ══════════════════════════════════
+//  CLAIM
+// ══════════════════════════════════
+function openClaim(uid) {
+  claimUid = uid;
+  $('claimAmt').textContent = us(uid).chest;
+  $('claimModal').classList.add('show');
+}
+
+function doClaim() {
+  if (claimUid === null) return;
+  const s = us(claimUid);
+  s.hist.push({ rn: rn(s.ri) + ' Complete', amt: s.chest, date: today() });
+  s.ri++;
+  if (s.ri % 3 === 0) s.fu = 0;
+  s.rd = 0; s.chest = 0;
+  save();
+  $('claimModal').classList.remove('show');
+  playChime('#FFB347');
+  const u = claimUid; claimUid = null;
+  renderUser(u);
+}
+
+function closePen() {
+  $('penModal').classList.remove('show');
+  renderUser(AT);
+}
+
+// ══════════════════════════════════
+//  READERS
+// ══════════════════════════════════
+function renderReaders() {
+  const sorted = [...USERS].map(u => ({ ...u, s: us(u.id) }))
+    .sort((a, b) => b.s.streak - a.s.streak);
+
+  $('si-4').innerHTML = `
+  <div class="lb-head">
+    <div class="lb-title">📚 Readers</div>
+    <div class="lb-sub">Rozana parhne wale — PKR nahi milte</div>
+  </div>
+  ${sorted.map((u, i) => `
+    <div class="rd-card">
+      <div class="rd-sym">${u.sym}</div>
+      <div class="rd-info">
+        <div class="rd-name">${u.name}</div>
+        <div class="rd-streak">🔥 ${u.s.streak} din ki streak • ${rn(u.s.ri)}</div>
+        <span class="no-pkr-tag">No PKR</span>
+      </div>
+      <div class="rd-rank-badge">#${i + 1}</div>
+    </div>`).join('')}
+  <div class="info-card" style="margin-top:8px">
+    <div style="font-size:12px;color:var(--muted);font-weight:600;line-height:1.8;text-align:center">
+      Reader tab mein sirf streaks dikhtay hain.<br>
+      PKR sirf personal dashboards mein jama hoti hain.
+    </div>
+  </div>`;
+}
+
+// ══════════════════════════════════
+//  LEADERBOARD
+// ══════════════════════════════════
+function renderLB() {
+  const data = [...USERS].map(u => ({
+    ...u, s: us(u.id),
+    tp: us(u.id).hist.reduce((a,h) => a + h.amt, 0) + us(u.id).chest
+  })).sort((a, b) => b.s.streak !== a.s.streak ? b.s.streak - a.s.streak : b.tp - a.tp);
+
+  const posEmoji = ['🥇','🥈','🥉','🏅'];
+  const posClass = ['pos-1','pos-2','pos-3',''];
+  const posColors= ['#FFD700','#C0C0C0','#CD7F32','var(--muted)'];
+
+  const pos = [1];
+  for (let i = 1; i < data.length; i++)
+    pos.push(data[i].s.streak === data[i-1].s.streak ? pos[i-1] : pos[i-1]+1);
+  const tieCount = p => pos.filter(x => x === p).length;
+
+  $('si-5').innerHTML = `
+  <div class="lb-head">
+    <div class="lb-title">🏆 Leaderboard</div>
+    <div class="lb-sub">Streak se ranking • Tie = Ek hi rank</div>
+  </div>
+  ${data.map((u, i) => `
+    <div class="lb-card ${pos[i] <= 3 ? posClass[pos[i]-1] : ''}">
+      <div>
+        <div class="lb-pos-num">${posEmoji[Math.min(pos[i]-1,3)]}</div>
+        <div style="font-size:10px;font-weight:700;color:${posColors[Math.min(pos[i]-1,3)]};text-align:center;margin-top:1px">
+          #${pos[i]}${tieCount(pos[i]) > 1 ? ' tie' : ''}
+        </div>
+      </div>
+      <div class="lb-sym">${u.sym}</div>
+      <div class="lb-info">
+        <div class="lb-name" style="color:${u.color}">${u.name}</div>
+        <div class="lb-stats">🔥 ${u.s.streak} streak • ${rn(u.s.ri)} • ${u.s.rd}/${DPR} din</div>
+      </div>
+      <div class="lb-pkr-wrap">
+        <div class="lb-pkr-val" style="color:${u.color}">${u.tp}</div>
+        <div class="lb-pkr-lbl">PKR</div>
+      </div>
+    </div>`).join('')}
+  <div class="info-card" style="margin-top:4px">
+    <div style="font-size:11px;color:var(--muted);font-weight:600;line-height:1.9;text-align:center">
+      ✦ Ranking streak ke mutabiq hoti hai<br>
+      ✦ Barabar streak = ek hi rank<br>
+      ✦ Total PKR tie-breaker ka kaam karta hai
+    </div>
+  </div>`;
+}
+
+// ══════════════════════════════════
+//  MISSED DAYS CHECK
+// ══════════════════════════════════
+function checkMissed() {
+  const td = today();
+  USERS.forEach(u => {
+    const s = us(u.id);
+    if (!s.lt) return;
+    const last = new Date(s.lt), now = new Date(td);
+    const gap = Math.floor((now - last) / 86400000);
+    if (gap <= 1) return;
+    for (let d = 1; d < gap; d++) {
+      const md = new Date(last);
+      md.setDate(last.getDate() + d);
+      const ms = md.toISOString().split('T')[0];
+      if (s.days[ms]) continue;
+      if (d === 1 && s.fu < 1) { s.days[ms] = 'fr'; s.fu++; }
+      else { s.days[ms] = 'ms'; }
+    }
+    save();
+  });
+}
+
+// ══════════════════════════════════
+//  SERVICE WORKER (PWA)
+// ══════════════════════════════════
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+// ══════════════════════════════════
+//  INIT
+// ══════════════════════════════════
+checkMissed();
+renderUser(0);
+</script>
+</body>
+</html>
